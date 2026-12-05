@@ -1,158 +1,194 @@
-VTU Textbook Knowledge Assistant (RAG)
+# 📚 VTU Textbook Knowledge Assistant (RAG)
 
-A Retrieval-Augmented Generation (RAG) chatbot that answers questions from selected VTU textbooks and shows the book name and page number for every answer. If the textbooks do not contain the answer, it says so instead of guessing.
+An AI-powered **Retrieval-Augmented Generation (RAG) chatbot** that answers students' questions using selected VTU textbooks. It provides textbook names and PDF page numbers with every answer, helping students find accurate, syllabus-related information.
 
-Problem Statement:
-Finding a specific topic in a long VTU textbook is slow. General search engines and AI chatbots can return answers that are out of syllabus, outdated, or invented (hallucinations), and they cannot tell the student which page to verify.
+## 🎯 Problem Statement
 
-Solution:
-The system uses selected VTU textbooks as its only knowledge source:
+Searching for specific topics in lengthy VTU textbooks is time-consuming. General AI chatbots may generate incorrect or out-of-syllabus answers without providing reliable references.
 
-Text is extracted from the textbook PDFs page by page.
-The text is split into small overlapping chunks.
-Each chunk is converted into an embedding (a vector that represents its meaning) and stored in a vector database.
-When a student asks a question, the question is embedded and the most similar chunks are retrieved (semantic search).
-If no chunk is close enough, the system replies that the topic is not available in the textbooks.
-Otherwise, the retrieved chunks are sent to an LLM, which is told to answer only from them.
-The answer is shown with the book name and page numbers.
-Architecture
-Textbook PDFs
-     |
-     v
-Text extraction (PyMuPDF, with page numbers)
-     |
-     v
-Chunking (800 characters, 150 overlap)
-     |
-     v
-Embeddings (all-MiniLM-L6-v2)  -->  ChromaDB (vector database + metadata)
-                                          |
-Student question --> embedding --> semantic search --> top matching chunks
-                                          |
-                                distance below cut-off?
-                                   |               |
-                                  no              yes
-                                   |               |
-                   "Not available in the     Gemini LLM answers only from
-                    selected textbooks"      the retrieved chunks
-                                                   |
-                                                   v
-                                    Answer + book name + page numbers
-Features:
-Answers grounded in selected VTU textbooks only
-Book name and page reference with every answer
-Subject filter (for example, Computer Networks)
-Answer styles: detailed, key points, definition
-Refuses out-of-syllabus questions instead of hallucinating
-Automatic fallback to backup Gemini models when one is busy
-Simple chat-style web interface
-Expandable: add more subjects by adding PDFs and re-running ingestion
-Tech Stack
-Part	Technology
-Language	Python
-PDF processing	PyMuPDF
-Chunking	LangChain text splitter
-Embeddings	Sentence Transformers (all-MiniLM-L6-v2)
-Vector database	ChromaDB
-LLM	Google Gemini API
-Backend	FastAPI + Uvicorn
-Frontend	HTML, CSS, JavaScript
-Environment	VS Code
-Project Structure
+## 💡 Solution
+
+This project uses RAG technology to extract textbook content, generate embeddings, and store them in ChromaDB. When a student asks a question, the system retrieves relevant passages and uses Google Gemini to generate an answer based only on the retrieved content.
+
+If the information is unavailable, the chatbot refuses to guess.
+
+## ✨ Key Features
+
+- Textbook-based answers using selected VTU PDFs.
+- Book name and page number references.
+- Subject-wise filtering.
+- Multiple answer styles: Detailed, Key Points, and Definition.
+- Semantic search using embeddings.
+- Prevents unsupported and out-of-syllabus answers.
+- Automatic fallback to backup Gemini models.
+- Simple chat-style web interface.
+
+## 🛠️ Tech Stack
+
+| Component | Technology |
+|---|---|
+| Language | Python |
+| PDF Processing | PyMuPDF |
+| Chunking | LangChain |
+| Embeddings | Sentence Transformers |
+| Vector Database | ChromaDB |
+| AI Model | Google Gemini API |
+| Backend | FastAPI, Uvicorn |
+| Frontend | HTML, CSS, JavaScript |
+
+
+🏗️ System Architecture
+
+             VTU Textbook PDFs
+                     |
+                     v
+          Text Extraction (PyMuPDF)
+             with Page Numbers
+                     |
+                     v
+             Text Chunking
+          (800 characters, 150 overlap)
+                     |
+                     v
+             Text Embeddings
+            (all-MiniLM-L6-v2)
+                     |
+                     v
+                 ChromaDB
+            (Vector Database)
+                     |
+                     |
+Student Question     |
+        |            |
+        v            |
+  Question Embedding |
+        |            |
+        v            |
+   Semantic Search <-+
+        |
+        v
+ Retrieve Top Matching Chunks
+        |
+        v
+   Similarity Threshold Check
+        |
+        +----------------------+
+        |                      |
+        v                      v
+   No Relevant              Relevant
+    Content                  Content
+        |                      |
+        v                      v
+  Not Available          Gemini LLM
+  in Selected                |
+  Textbooks                  v
+                       Generate Answer
+                       from Retrieved
+                           Chunks
+                              |
+                              v
+                      Answer + Book Name
+                         + Page Number
+
+
+## 📂 Project Structure
+
+```text
 vtu-rag/
-├── data/
-│   └── pdfs/              # textbook PDFs (not included in the repo)
+├── data/pdfs/          # Textbook PDFs
 ├── static/
-│   └── index.html         # chat web page
-├── app.py                 # FastAPI backend
-├── rag.py                 # retrieval + LLM logic
-├── ingest.py              # builds the vector database from PDFs
-├── search_test.py         # tests retrieval without the LLM
-├── run_tests.py           # runs questions.txt and saves results.csv
-├── test_llm.py            # checks the Gemini connection
-├── list_models.py         # lists Gemini models available to your key
-├── questions.txt          # test questions
+│   └── index.html      # Web interface
+├── app.py              # FastAPI backend
+├── rag.py              # RAG implementation
+├── ingest.py           # PDF ingestion
+├── search_test.py      # Retrieval testing
+├── run_tests.py        # Automated testing
+├── test_llm.py         # Gemini API testing
+├── list_models.py      # Available Gemini models
+├── questions.txt       # Test questions
 ├── requirements.txt
-├── .env.example           # template for your API key
+├── .env.example
 └── .gitignore
-Setup
+```
 
-Requirements: Python 3.11 or 3.12 recommended, a free Gemini API key from Google AI Studio, and textbook PDFs with selectable text (scanned PDFs need OCR and will not work as they are).
+## ⚙️ Installation and Setup
 
-Clone the repository
+**1. Clone the repository**
+
+```bash
 git clone https://github.com/YOUR_USERNAME/vtu-rag.git
 cd vtu-rag
-Create and activate a virtual environment
+```
+
+**2. Create and activate a virtual environment**
+
+```bash
 python -m venv venv
 venv\Scripts\activate
+```
 
-On Mac or Linux: source venv/bin/activate
+**3. Install dependencies**
 
-Install the libraries
+```bash
 pip install -r requirements.txt
-Add your API key. Copy .env.example to a new file named .env and fill it in:
+```
+
+**4. Configure Gemini API key**
+
+Create a `.env` file using `.env.example` and add:
+
+```env
 GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_MODEL=your_model_name
+```
 
-Model names change often. Run python list_models.py to see which models your key can use, and update GEMINI_MODEL if you get a "model not found" error.
+**5. Add textbooks**
 
-Add textbooks. Put PDFs in data/pdfs/, named semester_subject_book.pdf with exactly two underscores, for example:
-sem5_CN_Forouzan.pdf
+Place selectable-text PDF files inside `data/pdfs/`.
 
-The middle part (CN) is used by the subject filter in the web page.
+**6. Build the knowledge base**
 
-Build the knowledge base (run once, and again whenever you add books)
+```bash
 python ingest.py
-Start the app
+```
+
+**7. Start the application**
+
+```bash
 uvicorn app:app --reload
+```
 
-Wait for Application startup complete., then open http://127.0.0.1:8000 in your browser.
+Open `http://127.0.0.1:8000` in your browser.
 
-Usage
-Choose a subject (or "All subjects") and an answer style.
-Type a question, for example: what is the OSI model.
-Read the answer and check the source badges (book and page).
-Out-of-scope questions such as "who won the IPL" return: This is not available in the selected textbooks.
+## 🧪 Testing
 
-Page numbers are PDF page numbers, which can differ from the numbers printed in the book.
+- `search_test.py` – Tests document retrieval.
+- `run_tests.py` – Evaluates questions and generates results.csv.
+- `test_llm.py` – Checks Gemini API connectivity.
 
-Configuration
+Tested with the Computer Networks textbook (Forouzan), containing 4,436 chunks. In the test run, 19 out of 20 in-book questions were answered, and all 5 out-of-scope questions were correctly refused.
 
-Settings in rag.py:
+## ⚠️ Limitations
 
-Setting	Meaning
-MAX_DIST	Distance cut-off. Chunks farther than this are ignored. Lower is stricter.
-k in retrieve()	Number of chunks retrieved per question
-MODELS	Gemini models tried in order if one is busy
+- Scanned PDFs require OCR support.
+- Diagrams, tables, and complex equations are not fully supported.
+- Page references indicate PDF page numbers.
+- Response speed depends on Gemini API availability and retrieval quality.
 
-Settings in ingest.py: chunk_size and chunk_overlap. After changing them, delete the chroma_db folder and run python ingest.py again.
+## 🚀 Future Enhancements
 
-Testing
-python search_test.py shows the top matching chunks and their distances for any question, without using the LLM.
-python run_tests.py runs every question in questions.txt and saves results.csv with the answer, sources and best distance, so accuracy can be checked by hand.
+- Support additional VTU subjects and semesters.
+- Add OCR for scanned textbooks.
+- Display exact source passages.
+- Implement chat history and follow-up questions.
+- Improve retrieval using hybrid search and re-ranking.
 
-Test run (Computer Networks, Forouzan, 4436 chunks, 30 questions):
+## 🔐 Note
 
-Group	Observation
-20 in-book questions	Best distances between 0.20 and 0.51; 19 returned an answer
-5 out-of-scope questions	Best distances between 0.68 and 0.81; all 5 were refused
-Short and misspelled questions	Answered correctly (for example "what is arp", "wat is subnetting")
+Textbooks are copyrighted and are not included in this repository. This project is intended for academic and educational purposes. Never upload your `.env` file or API keys.
 
-One comparison question ("difference between a hub, switch and router") was refused because the retrieved passages did not contain a direct comparison. The system prefers refusing to guessing.
+## 👩‍💻 Author
 
-Limitations
-Diagrams, tables and complex equations are not understood (text extraction only).
-Scanned PDFs need OCR, which is not included.
-Page numbers are PDF page numbers, not the printed ones.
-The free Gemini tier can be slow or busy at peak times.
-Answers depend on retrieval quality, so questions that span several sections may be refused.
-Future Work
-Add more branches, semesters and subjects
-Show the exact source passage under each answer
-Chat history and follow-up questions
-OCR support for scanned books
-Better retrieval (re-ranking, hybrid keyword and semantic search)
+**Pragathi**
 
-Note on Textbooks and Keys:
-
-The textbooks are copyrighted and are not included in this repository. This project is for academic and educational use only. Never upload your .env file or API key. If a key is ever uploaded by mistake, delete it in Google AI Studio and create a new one.
+Developed as an academic project using Artificial Intelligence and Retrieval-Augmented Generation.
