@@ -28,3 +28,4 @@ wat is subnetting
 explain tcp
 what is bandwidth
 difference between circuit switching and packet switching
+Explain difference between flow controla and error control
