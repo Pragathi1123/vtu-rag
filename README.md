@@ -37,58 +37,57 @@ If the information is unavailable, the chatbot refuses to guess.
 | Frontend | HTML, CSS, JavaScript |
 
 
-🏗️ System Architecture
+## 🏗️ System Architecture
 
-             VTU Textbook PDFs
-                     |
-                     v
-          Text Extraction (PyMuPDF)
-             with Page Numbers
-                     |
-                     v
-             Text Chunking
-          (800 characters, 150 overlap)
-                     |
-                     v
-             Text Embeddings
-            (all-MiniLM-L6-v2)
-                     |
-                     v
-                 ChromaDB
-            (Vector Database)
-                     |
-                     |
-Student Question     |
-        |            |
-        v            |
-  Question Embedding |
-        |            |
-        v            |
-   Semantic Search <-+
+```text
+          VTU Textbook PDFs
+                  |
+                  v
+       Text Extraction (PyMuPDF)
+          with Page Numbers
+                  |
+                  v
+          Text Chunking
+       (800 characters, 150 overlap)
+                  |
+                  v
+       Embeddings (all-MiniLM-L6-v2)
+                  |
+                  v
+              ChromaDB
+          (Vector Database)
+                  |
+                  |
+ Student Question |
+        |         |
+        v         |
+ Question Embedding
+        |
+        v
+   Semantic Search
         |
         v
  Retrieve Top Matching Chunks
         |
         v
-   Similarity Threshold Check
+ Similarity Threshold Check
         |
         +----------------------+
         |                      |
         v                      v
    No Relevant              Relevant
-    Content                  Content
+     Content                 Content
         |                      |
         v                      v
-  Not Available          Gemini LLM
-  in Selected                |
-  Textbooks                  v
-                       Generate Answer
-                       from Retrieved
-                           Chunks
-                              |
-                              v
-                      Answer + Book Name
-                         + Page Number
+  Not Available           Gemini LLM
+  in Textbooks                 |
+                               v
+                        Generate Answer
+                               |
+                               v
+                       Answer + Book Name
+                         + Page Numbers
+
 
 
 ## 📂 Project Structure
